@@ -4,12 +4,14 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets/iijmio-mcp.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../IijmioMcp.Protocol/IijmioMcp.Protocol.csproj" />
     <ProjectReference Include="../IijmioMcp.Server/IijmioMcp.Server.csproj"
                       ReferenceOutputAssembly="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" />
+    <EmbeddedResource Include="Assets/iijmio-mcp.ico" LogicalName="IijmioMcp.AppIcon" />
     <None Update="Demo/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- WebView2 inserts this reference even in WinForms apps, where WPF is unused. -->

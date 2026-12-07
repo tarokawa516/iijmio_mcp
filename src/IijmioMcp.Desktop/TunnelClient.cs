@@ -88,15 +88,15 @@ internal sealed class TunnelClient : IDisposable
         }
     }
 
-    public async Task<(string Message, bool Error)> CheckAsync(CancellationToken token)
+    public async Task<(string Message, string? ErrorCode)> CheckAsync(CancellationToken token)
     {
         if (process is not { } child)
-            return ("停止中", false);
+            return ("停止中", null);
         if (child.HasExited)
         {
             var exit = child.ExitCode;
             ClearProcess();
-            return ($"トンネルが終了しました（コード {exit}）。ID・実行用 API キーと権限を確認してください。", true);
+            return ($"トンネルが終了しました（コード {exit}）。ID・実行用 API キーと権限を確認してください。", "process_exited");
         }
         if (healthFile is { } file && File.Exists(file))
         {
@@ -108,7 +108,7 @@ internal sealed class TunnelClient : IDisposable
                 {
                     using var reply = await health.GetAsync(new Uri(uri, "/readyz"), token);
                     if (reply.IsSuccessStatusCode && ReferenceEquals(process, child))
-                        return ("接続準備完了", false);
+                        return ("接続準備完了", null);
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException)
@@ -116,10 +116,10 @@ internal sealed class TunnelClient : IDisposable
             }
         }
         if (!ReferenceEquals(process, child))
-            return ("停止中", false);
+            return ("停止中", null);
         return DateTimeOffset.UtcNow - startedAt < TimeSpan.FromSeconds(40)
-            ? ("接続準備中", false)
-            : ("トンネルが未接続です。ID・実行用 API キーと権限、通信状態を確認してください。", true);
+            ? ("接続準備中", null)
+            : ("トンネルが未接続です。ID・実行用 API キーと権限、通信状態を確認してください。", "not_ready");
     }
 
     public void Stop()

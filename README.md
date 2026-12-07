@@ -35,3 +35,4 @@ dotnet run --no-build --project .\src\IijmioMcp.Desktop -- --demo
 - [設計メモ](Docs/Design.md)
 - [試作の確認手順](Docs/Prototype.md)
 - [Secure MCP Tunnel の接続手順](Docs/Tunnel.md)
+- [Windows でのインストール・更新・自動起動](Docs/Operations.md)

@@ -21,6 +21,7 @@ internal sealed partial class BalanceBrowser(WebView2 view, bool demo)
     private bool savedLoginRejected;
     private bool showAfterNavigation;
     private CoreWebView2 Core => view.CoreWebView2;
+    public event Action<string>? StatusChanged;
 
     public async Task InitializeAsync()
     {
@@ -37,6 +38,7 @@ internal sealed partial class BalanceBrowser(WebView2 view, bool demo)
         {
             args.Handled = true;
             blocked = true;
+            StatusChanged?.Invoke("別ウィンドウを要求");
         };
         Core.DownloadStarting += (_, args) => args.Cancel = true;
         Core.PermissionRequested += (_, args) => args.State = CoreWebView2PermissionState.Deny;
@@ -63,6 +65,7 @@ internal sealed partial class BalanceBrowser(WebView2 view, bool demo)
                 else
                 {
                     blocked = true;
+                    StatusChanged?.Invoke("画面確認が必要");
                 }
                 return;
             }
@@ -71,6 +74,7 @@ internal sealed partial class BalanceBrowser(WebView2 view, bool demo)
             loading = true;
             failed = false;
             blocked = false;
+            StatusChanged?.Invoke("読み込み中");
         };
         Core.NavigationCompleted += (_, args) =>
         {
@@ -78,13 +82,18 @@ internal sealed partial class BalanceBrowser(WebView2 view, bool demo)
                 return;
             loading = false;
             failed = !args.IsSuccess;
+            StatusChanged?.Invoke(failed ? "表示エラー" : OnLoginPage() ? "ログイン画面" : "表示済み");
             if (showAfterNavigation && args.IsSuccess && !blocked)
             {
                 showAfterNavigation = false;
                 view.Show();
             }
         };
-        Core.ProcessFailed += (_, _) => failed = true;
+        Core.ProcessFailed += (_, _) =>
+        {
+            failed = true;
+            StatusChanged?.Invoke("WebView2 エラー");
+        };
         if (demo)
             Core.SetVirtualHostNameToFolderMapping(DemoHost, Path.Combine(AppContext.BaseDirectory, "Demo"),
                 CoreWebView2HostResourceAccessKind.Deny);
@@ -164,7 +173,7 @@ internal sealed partial class BalanceBrowser(WebView2 view, bool demo)
                 if (page?.State == "login_rejected")
                 {
                     savedLoginRejected = true;
-                    return ("IIJmio がログイン情報を受け付けませんでした。「IIJmio ログイン情報を登録・更新」で更新してください。", true);
+                    return ("IIJmio がログイン情報を受け付けませんでした。「IIJmio ログイン情報…」で更新してください。", true);
                 }
                 if (page?.State == "additional_auth")
                     return ("追加認証が必要です。Windows のブラウザ画面で対応してください。", false);

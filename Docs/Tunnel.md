@@ -12,7 +12,7 @@ Windows アプリは `tunnel-client` を起動し、同じ Windows ユーザー�
 
 1. [公式リリース](https://github.com/openai/tunnel-client/releases)から Windows に合うビルドを用意します。このワークスペースに展開済みの `tunnel-client-runtime-v0.0.21-windows-amd64\tunnel-client-runtime.exe` も指定できます。
 2. 実サイトモードの **「トンネル設定…」** を押して Windows Hello で本人確認します。実行ファイル、トンネル ID、実行用 API キーをここに入力して保存します。キーは Windows 資格情報マネージャーに保存します。
-3. **「トンネル開始」** を押し、**「接続準備完了」** を確認します。接続しない場合は、トンネル ID、実行用キーの権限、Windows から `api.openai.com` への HTTPS 接続を確認します。アプリを終了すると、このアプリから開始したトンネルも停止します。
+3. 通常起動時は「運用操作」の **「トンネル開始」** を押し、「トンネル」が **「接続準備完了」** になるのを確認します。自動起動時は登録済みのトンネルを開始します。接続しない場合は、トンネル ID、実行用キーの権限、Windows から `api.openai.com` への HTTPS 接続を確認します。通知領域の **「終了」** で、このアプリから開始したトンネルも停止します。 [Windows の運用手順](Operations.md)
 
 ## ChatGPT と dot
 
