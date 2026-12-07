@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/IijmioMcp.Protocol/IijmioMcp.Protocol.csproj" />
+  <Project Path="src/IijmioMcp.Desktop/IijmioMcp.Desktop.csproj" />
+  <Project Path="src/IijmioMcp.Server/IijmioMcp.Server.csproj" />
+</Solution>

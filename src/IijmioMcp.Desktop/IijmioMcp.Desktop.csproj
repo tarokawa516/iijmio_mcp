@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../IijmioMcp.Protocol/IijmioMcp.Protocol.csproj" />
+    <ProjectReference Include="../IijmioMcp.Server/IijmioMcp.Server.csproj"
+                      ReferenceOutputAssembly="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" />
+    <None Update="Demo/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- WebView2 inserts this reference even in WinForms apps, where WPF is unused. -->
+  <Target Name="RemoveWebView2WpfReference" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CopyMcpServer" AfterTargets="Build">
+    <ItemGroup>
+      <McpFiles Include="../IijmioMcp.Server/bin/$(Configuration)/net10.0-windows/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(McpFiles)" DestinationFolder="$(TargetDir)mcp/%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishMcpServer" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishedMcpFiles Include="$(TargetDir)mcp/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PublishedMcpFiles)" DestinationFolder="$(PublishDir)mcp/%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
